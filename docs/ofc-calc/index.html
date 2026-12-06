@@ -103,9 +103,11 @@ input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:7px
 .vr{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:4px;align-items:center;padding:2px 0;border-top:1px dashed var(--line);font-size:11px;line-height:1.2}
 .vr:first-of-type{border-top:0}.vr.need{background:light-dark(#fff8e1,#3a3216);border-radius:6px}
 .vn{color:var(--sub)}.vx{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seg3{display:grid;grid-template-columns:repeat(3,30px);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.vr{grid-template-columns:2.2em minmax(0,1fr)!important}
+.seg3{display:grid;grid-template-columns:minmax(0,1fr) 28px minmax(0,1fr);border:1px solid var(--line);border-radius:7px;overflow:hidden}
 .vr.need .seg3{border:2px solid var(--gold)}
-.seg3 button{border:0;border-radius:0;min-height:30px;font-size:12px;padding:0;background:transparent}
+.seg3 button{border:0;border-radius:0;min-height:36px;font-size:11px;line-height:1.15;padding:1px 3px;background:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg3 button small{display:block;font-size:10px;opacity:.7;overflow:hidden;text-overflow:ellipsis}
 .seg3 button+button{border-left:1px solid var(--line)}.seg3 button.on{background:var(--felt);color:#fff}
 .cbtn{width:100%;min-height:40px;text-align:left;font-size:12px;line-height:1.25;padding:4px 8px;border:2px solid var(--gold);background:light-dark(#fff8e1,#3a3216)}
 .cbtn.ok{border-color:var(--line);background:var(--chip)}
@@ -164,7 +166,8 @@ function info(i){const p=st.players[i],done=p.t!==null&&p.m!==null&&p.b!==null,s
 function rowRes(i,j,k){const a=pw(k,st.players[i][k]),b=pw(k,st.players[j][k]),o=st.ov[`${i}-${j}:${k}`];let auto=null;
   for(let x=0;x<a.length;x++)if(a[x]!==b[x]){auto=a[x]>b[x]?1:-1;break}
   if(o!==undefined)return{tap:auto===null,man:auto!==null&&o!==auto,v:o,auto};return{tap:auto===null,man:false,v:auto,auto}}
-const pairs=()=>{const a=[];for(let i=0;i<st.n;i++)for(let j=i+1;j<st.n;j++)a.push([i,j]);return a};
+// 3人は A:B, B:C, C:A の順（全員が一度ずつ左側になる）
+const pairs=()=>st.n===3?[[0,1],[1,2],[2,0]]:[[0,1]];
 function score(i,j,I,J){
   const A=st.players[i],B=st.players[j],sc=+st.scoop||0;
   if(!I.done||!J.done)return{ok:false};
@@ -201,8 +204,8 @@ function render(){
         :`<div class="g c">${IDS.map(id=>`<button data-h="${i},${k},${id}" class="${v===id?"on":""}" aria-label="${H[id].n}">${H[id].s}${pts(k,id)?`<small>${pts(k,id)}点</small>`:""}</button>`).join("")}</div>`;
       return`<div class="lb"><span>${n}${v!==null?"：<b>"+lbl(k,v)+"</b>":""}${hit(i,k)?' <span class="cx">被り</span>':""}</span><span class="num">${v!==null?(IN[i].foul?0:pts(k,v))+"点":""}</span></div>${chips}`}).join("")}</section>`).join("");
   const tie=vs.map(({i,j,rs})=>{const A=P[i].name,B=P[j].name;const w=rs.filter(r=>r.v===1).length,l=rs.filter(r=>r.v===-1).length,all=rs.every(r=>r.v!==null);
-    return`<div class="vt"><div class="vh"><b>${esc(A)} vs ${esc(B)}</b><span>${all?(w===3?esc(A)+"スクープ":l===3?esc(B)+"スクープ":`${esc(A)}から見て ${w}勝${l}敗`):"選択待ちあり"}</span></div>
-      ${rs.map(r=>`<div class="vr${r.tap&&r.v===null?" need":""}"><span class="vn">${r.n}</span><span class="vx">${esc(lbl(r.k,P[i][r.k]))}<br>${esc(lbl(r.k,P[j][r.k]))}</span><div class="seg3">${[[1,"勝"],[0,"分"],[-1,"負"]].map(([v,x])=>`<button data-o="${i}-${j}:${r.k},${v}" class="${r.v===v?"on":""}${r.auto===v?" au":""}">${x}</button>`).join("")}</div></div>`).join("")}</div>`}).join("");
+    return`<div class="vt"><div class="vh"><b>${esc(A)} ： ${esc(B)}</b><span>${all?(w===3?esc(A)+"のスクープ":l===3?esc(B)+"のスクープ":`${esc(A)} ${w}勝 ： ${l}勝 ${esc(B)}`):"選択待ちあり"}</span></div>
+      ${rs.map(r=>`<div class="vr${r.tap&&r.v===null?" need":""}"><span class="vn">${r.n}</span><div class="seg3">${[[1,A,P[i][r.k]],[0,null],[-1,B,P[j][r.k]]].map(([v,nm,h])=>`<button data-o="${i}-${j}:${r.k},${v}" class="${r.v===v?"on":""}">${nm===null?"分":`<small>${esc(nm)}</small>${esc(r.k==="t"?lbl("t",h):H[h].s)}`}</button>`).join("")}</div></div>`).join("")}</div>`}).join("");
   const pay=pairs().map(([i,j])=>{const s=S[i+"-"+j],A=esc(P[i].name),B=esc(P[j].name);
     if(!s.ok)return`<li><div class="pl"><span>${A}⇄${B}</span><span class="v" style="color:var(--sub);font-weight:500">${s.wait?"勝敗の選択待ち":"未確定"}</span></div></li>`;
     const sg=s.a<0?-1:1,R=sg>0?A:B,fmt=v=>v>0?"+"+v:v<0?"−"+(-v):"±0";
@@ -211,7 +214,7 @@ function render(){
   const app=document.getElementById("app");app.style.setProperty("--n",st.n);
   app.innerHTML=cols+`<aside class="side">
     <h3>人数</h3><div class="cnt"><button data-n="2" class="${st.n===2?"on":""}">2人</button><button data-n="3" class="${st.n===3?"on":""}">3人</button></div>
-    ${tie?`<h3>勝敗（${"左の人から見て"}・<span style="color:#b8860b">被り</span>は選択）</h3>${tie}`:""}
+    ${tie?`<h3>勝敗（勝った方の役をタップ・<span style="color:#b8860b">被り</span>は選択）</h3>${tie}`:""}
     <h3>支払い</h3><ul class="pay">${pay}</ul>
     <button class="cfgb" id="cfgopen">点数設定を変更</button>
     <button class="rst" id="reset">次のハンドへ</button></aside>`+(showCfg?cfgDlg():"");
