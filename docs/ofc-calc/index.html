@@ -214,8 +214,7 @@ function render(){
     ${tie?`<h3>勝敗（${"左の人から見て"}・<span style="color:#b8860b">被り</span>は選択）</h3>${tie}`:""}
     <h3>支払い</h3><ul class="pay">${pay}</ul>
     <button class="cfgb" id="cfgopen">点数設定を変更</button>
-    <button class="rst" id="reset">次のハンドへ</button>
-    <p class="note">点数は卓の点数表どおり。役が違えば自動判定。勝敗表は役が違えば自動で入り、被った段だけ選択（自動の結果もタップで変更可）。スクープも自動判定。自分の段どうしが同じ役でバーストの時は、名前横の「バースト」を押してください。スクープ初期値3点は一般的ルールによる推定値。</p></aside>`+(showCfg?cfgDlg():"");
+    <button class="rst" id="reset">次のハンドへ</button></aside>`+(showCfg?cfgDlg():"");
   save();
 }
 const clr=i=>{for(const key of Object.keys(st.ov))if(key.split(":")[0].split("-").includes(String(i)))delete st.ov[key]};
