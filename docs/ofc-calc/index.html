@@ -209,7 +209,7 @@ function render(){
   const pay=pairs().map(([i,j])=>{const s=S[i+"-"+j],A=esc(P[i].name),B=esc(P[j].name);
     if(!s.ok)return`<li><div class="pl"><span>${A}⇄${B}</span><span class="v" style="color:var(--sub);font-weight:500">${s.wait?"勝敗の選択待ち":"未確定"}</span></div></li>`;
     const sg=s.a<0?-1:1,R=sg>0?A:B,fmt=v=>v>0?"+"+v:v<0?"−"+(-v):"±0";
-    const brk=`<table class="bt"><thead><tr><th></th><th>${A}${s.fa?"<br><small>バースト</small>":""}</th><th>${B}${s.fb?"<br><small>バースト</small>":""}</th></tr></thead><tbody>${s.d.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}${r[3]!==undefined?`<small>${esc(r[3])}</small>`:""}</td><td>${r[2]}${r[4]!==undefined?`<small>${esc(r[4])}</small>`:""}</td></tr>`).join("")}<tr class="sum"><td>合計</td><td>${s.ta}</td><td>${s.tb}</td></tr></tbody></table><div class="df">${s.ta} 対 ${s.tb} → 差 ${Math.abs(s.a)}点</div>`;
+    const brk=`<table class="bt"><thead><tr><th></th><th>${A}${s.fa?"<br><small>バースト</small>":""}</th><th>${B}${s.fb?"<br><small>バースト</small>":""}</th></tr></thead><tbody>${s.d.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}${r[3]!==undefined?`<small>${esc(r[3])}</small>`:""}</td><td>${r[2]}${r[4]!==undefined?`<small>${esc(r[4])}</small>`:""}</td></tr>`).join("")}<tr class="sum"><td>合計</td><td>${s.ta}</td><td>${s.tb}</td></tr></tbody></table>`;
     const[f,t]=s.a>0?[B,A]:[A,B];return`<li><div class="pl"><span>${s.a?f+" → "+t:A+"⇄"+B}</span><span class="v num">${Math.abs(s.a)}点</span></div>${brk}</li>`}).join("");
   const app=document.getElementById("app");app.style.setProperty("--n",st.n);
   app.innerHTML=cols+`<aside class="side">
