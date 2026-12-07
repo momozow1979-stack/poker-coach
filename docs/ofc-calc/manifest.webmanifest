@@ -1,0 +1,15 @@
+{
+  "id": "/poker-coach/ofc-calc/",
+  "name": "チャイぽ点数電卓",
+  "short_name": "チャイぽ電卓",
+  "start_url": "/poker-coach/ofc-calc/",
+  "scope": "/poker-coach/ofc-calc/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0f5a3c",
+  "theme_color": "#0f5a3c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
