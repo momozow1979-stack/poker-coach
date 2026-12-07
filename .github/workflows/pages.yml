@@ -73,11 +73,6 @@ jobs:
             --dart-define=SUPABASE_PUBLISHABLE_KEY="$SUPABASE_PUBLISHABLE_KEY" \
             --base-href "/${GITHUB_REPOSITORY#*/}/"
 
-      # 単体の静的ページ（チャイぽ点数電卓）も同じサイトの /ofc-calc/ に載せる。
-      # Flutter のビルド成果物だけを公開しているため、ここでコピーしないと 404 になる。
-      - name: Add static pages
-        run: cp -r docs/ofc-calc build/web/ofc-calc
-
       # Pages が未設定でも成果物を取り出せるようにしておく。
       - name: Upload build output
         uses: actions/upload-artifact@v4
