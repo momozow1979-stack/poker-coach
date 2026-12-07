@@ -33,6 +33,7 @@ input{font:inherit;font-size:16px;border:1px solid var(--line);border-radius:7px
 .tot{font-size:34px;font-weight:900;line-height:1;white-space:nowrap}
 .tot small{font-size:.4em;margin-left:2px}.tags .pos{color:#1a8a55}.tags .neg{color:var(--red)}
 .tags{font-size:11px;min-height:15px;display:flex;gap:4px;flex-wrap:wrap}
+.fan{padding:0 7px;border-radius:5px;font:800 12px/18px "Red Hat Display","M PLUS 1p",sans-serif;background:var(--ink);color:var(--gold);letter-spacing:.02em}
 .tag{padding:0 6px;border-radius:99px;background:var(--gold);color:#3a2a00}.tag.bad{background:var(--red);color:#fff}
 .lb{display:flex;justify-content:space-between;gap:4px;font-size:12px;color:var(--sub);margin-top:3px}
 .lb>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -161,7 +162,9 @@ function selfFoul(p){let foul=false,warn="",why="";
 function info(i){const p=st.players[i],done=p.t!==null&&p.m!==null&&p.b!==null,s=selfFoul(p);
   const foul=s.foul||p.foul,why=s.foul?s.why:p.foul?"手動":"";
   const roy=foul?0:["t","m","b"].reduce((a,k)=>a+pts(k,p[k]),0);
-  const fan=[];if(done&&!foul){if(p.t>=11)fan.push("FL突入");if(p.t>=14||["qd","sf","rf"].includes(p.b))fan.push("FL継続")}
+  // ファンタジー: 突入=上段QQ以上 / 継続=上段222以上 or 下段4カード以上
+  // ファンタジーの種類（上段QQ以上・バーストなし）
+  const fan=!foul&&p.t!==null&&p.t>=11?(p.t>=14?"トリファン":"QKA"[p.t-11]+"ファン"):null;
   return{done,foul,why,warn:foul?"":s.warn,roy,fan}}
 function rowRes(i,j,k){const a=pw(k,st.players[i][k]),b=pw(k,st.players[j][k]),o=st.ov[`${i}-${j}:${k}`];let auto=null;
   for(let x=0;x<a.length;x++)if(a[x]!==b[x]){auto=a[x]>b[x]?1:-1;break}
@@ -198,7 +201,7 @@ function render(){
   const hit=(i,k)=>ties.some(t=>(t.i===i||t.j===i)&&t.k===k);
   const cols=P.map((p,i)=>`<section class="pc">
     <div class="hd"><input id="nm${i}" value="${esc(p.name)}" aria-label="名前"><button class="fb ${p.foul?"on":""}" data-f="${i}">バースト</button><span class="tot"><span class="num">${IN[i].roy}</span><small>点</small></span></div>
-    <div class="tags">${IN[i].foul?`<span class="tag bad">バースト（${IN[i].why}）</span>`:IN[i].fan.map(f=>`<span class="tag">${f}</span>`).join("")}<span>役の合計点</span>${IN[i].warn?`<span style="color:var(--red)">${IN[i].warn}</span>`:""}</div>
+    <div class="tags">${IN[i].foul?`<span class="tag bad">バースト（${IN[i].why}）</span>`:""}${IN[i].fan?`<span class="fan">${IN[i].fan}</span>`:""}<span>役の合計点</span>${IN[i].warn?`<span style="color:var(--red)">${IN[i].warn}</span>`:""}</div>
     ${ROWS.map(([n,k])=>{const v=p[k];
       const chips=k==="t"?`<div class="g tc">${TOPC.map((o,x)=>`<button data-h="${i},t,${x}" class="${v===x?"on":""}">${o.l}${pts("t",x)?`<small>${pts("t",x)}点</small>`:""}</button>`).join("")}</div>`
         :`<div class="g c">${IDS.map(id=>`<button data-h="${i},${k},${id}" class="${v===id?"on":""}" aria-label="${H[id].n}">${H[id].s}${pts(k,id)?`<small>${pts(k,id)}点</small>`:""}</button>`).join("")}</div>`;
@@ -229,7 +232,7 @@ document.addEventListener("click",e=>{if(e.target.id==="cfgov"){showCfg=false;re
   else if(b.id==="cfgopen"){showCfg=true;render()}
   else if(b.id==="cfgclose"){showCfg=false;render()}
   else if(b.id==="cfgreset"){cfg=defCfg();saveCfg();st.scoop=3;render()}
-  else if(b.id==="reset"){const names=st.players.map(p=>p.name),nb=blank();nb.players.forEach((p,i)=>p.name=names[i]);st={...st,...nb};render()}
+  else if(b.id==="reset"){const names=st.players.map(p=>p.name),nb=blank();nb.players.forEach((p,i)=>{p.name=names[i]});st={...st,...nb};render()}
 });
 document.addEventListener("change",e=>{const t=e.target;
   if(t.id.startsWith("nm")){st.players[+t.id.slice(2)].name=t.value||"?";render()}
