@@ -35,7 +35,9 @@
   flutter build web --release --no-web-resources-cdn --pwa-strategy=none
   # 出力を任意の HTTP サーバーで配信し、Playwright 等でスクリーンショットを撮る
   ```
-- 作業は feature ブランチ → draft PR で行う。`main` を直接壊さない。
+- **`main` に直接コミット・push してよい**（もも さんの指示、2026-12-12）。PR は不要。
+  ただし push 前に上の検証（Flutter のコードを変えたら `flutter analyze` / `flutter test`、UI はブラウザで目視）を済ませること。
+  force push・履歴の書き換えなど破壊的な操作は、これまでどおり必ず先に確認する。
 
 ## 踏んだ地雷（同じ轍を踏まないために）
 
